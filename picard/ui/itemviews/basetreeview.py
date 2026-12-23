@@ -117,7 +117,11 @@ FILE_FILTERS = {'~filename', '~filepath'}
 
 
 def _build_other_versions_actions(releases_menu, album, alternative_versions):
-    heading = QtGui.QAction(album.release_group.version_headings, parent=releases_menu)
+    show_barcodes = get_config().setting['show_other_versions_barcodes']
+    headings = album.release_group.version_headings
+    if show_barcodes:
+        headings += ' / ' + _('Barcode')
+    heading = QtGui.QAction(headings, parent=releases_menu)
     heading.setDisabled(True)
     font = heading.font()
     font.setBold(True)
@@ -133,7 +137,11 @@ def _build_other_versions_actions(releases_menu, album, alternative_versions):
                 yield sep
             prev_group = group
         # A single & in the text of a menu item marks its shortcut key.
-        action = QtGui.QAction(version['name'].replace('&', '&&'), parent=releases_menu)
+        name = version['name']
+        barcode = version.get('barcode', '')
+        if show_barcodes and barcode and barcode not in name.split(' / '):
+            name += ' / ' + barcode
+        action = QtGui.QAction(name.replace('&', '&&'), parent=releases_menu)
         action.setCheckable(True)
         if version['extra']:
             action.setToolTip(version['extra'])
