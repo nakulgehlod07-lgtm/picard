@@ -64,6 +64,7 @@ class ReleasesOptionsPage(OptionsPage):
         'discouraged_release_types': {'widgets': ['discouraged_release_types_group']},
         'preferred_release_countries': {'widgets': ['preferred_release_countries_group']},
         'preferred_release_formats': {'widgets': ['preferred_release_formats_group']},
+        'show_other_versions_barcodes': {'widgets': ['show_other_versions_barcodes']},
     }
 
     def __init__(self, parent=None):
@@ -140,6 +141,9 @@ class ReleasesOptionsPage(OptionsPage):
             items=preferred_release_format_items,
             parent_layout=layout,
         )
+        self.show_other_versions_barcodes = QtWidgets.QCheckBox(_('Show barcodes in Other versions'), self)
+        self.show_other_versions_barcodes.setObjectName('show_other_versions_barcodes')
+        layout.addWidget(self.show_other_versions_barcodes)
 
     def _create_preference_group(
         self,
@@ -172,6 +176,7 @@ class ReleasesOptionsPage(OptionsPage):
 
     def load(self):
         config = get_config()
+        self.show_other_versions_barcodes.setChecked(config.setting['show_other_versions_barcodes'])
         self._preferred_release_types.set_selected_keys(config.setting['preferred_release_types'])
         self._discouraged_release_types.set_selected_keys(config.setting['discouraged_release_types'])
         self._sync_type_exclusions()
@@ -180,12 +185,14 @@ class ReleasesOptionsPage(OptionsPage):
 
     def save(self):
         config = get_config()
+        config.setting['show_other_versions_barcodes'] = self.show_other_versions_barcodes.isChecked()
         config.setting['preferred_release_types'] = self._preferred_release_types.selected_keys()
         config.setting['discouraged_release_types'] = self._discouraged_release_types.selected_keys()
         config.setting['preferred_release_countries'] = self._preferred_release_countries.selected_keys()
         config.setting['preferred_release_formats'] = self._preferred_release_formats.selected_keys()
 
     def restore_defaults(self):
+        self.show_other_versions_barcodes.setChecked(False)
         self._preferred_release_types.set_selected_keys([])
         self._discouraged_release_types.set_selected_keys([])
         self._preferred_release_countries.set_selected_keys([])
